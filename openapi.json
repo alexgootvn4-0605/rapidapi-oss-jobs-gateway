@@ -1,0 +1,62 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DevIntel OSS, AI Papers, WordPress & Remote Jobs API",
+    "version": "1.0.0",
+    "description": "Real-time structured intelligence API for aggregated global remote jobs, 79,000+ WordPress.org plugins, Hugging Face Daily AI papers, npm 30-day download metrics, and fast-growing GitHub repositories."
+  },
+  "paths": {
+    "/v1/remote-jobs": {
+      "get": {
+        "summary": "Aggregate Live Global Remote Jobs (Remotive + Himalayas)",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Remote jobs" } }
+      }
+    },
+    "/v1/wordpress-plugins": {
+      "get": {
+        "summary": "Query 79,000+ WordPress.org Plugins Market Data",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "browse", "in": "query", "schema": { "type": "string", "default": "popular" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 15 } }
+        ],
+        "responses": { "200": { "description": "WordPress plugins" } }
+      }
+    },
+    "/v1/ai-papers": {
+      "get": {
+        "summary": "Fetch Trending Hugging Face Daily AI Papers with GitHub Links",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 15 } }
+        ],
+        "responses": { "200": { "description": "AI research papers" } }
+      }
+    },
+    "/v1/npm-packages": {
+      "get": {
+        "summary": "Search npm Packages with 30-Day Download Metrics",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "default": "mcp" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": { "200": { "description": "npm packages" } }
+      }
+    },
+    "/v1/github-trending": {
+      "get": {
+        "summary": "Discover High-Velocity Breakout GitHub Repositories",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "default": "ai agent" } },
+          { "name": "days", "in": "query", "schema": { "type": "integer", "default": 90 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 15 } }
+        ],
+        "responses": { "200": { "description": "Trending GitHub repos" } }
+      }
+    }
+  }
+}
