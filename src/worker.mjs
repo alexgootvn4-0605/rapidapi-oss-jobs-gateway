@@ -1,4 +1,36 @@
+import openapiSpec from '../openapi.json' with { type: 'json' };
+
 const UA = 'DevIntelOssJobsGateway/1.0 (contact: alexgootvn4@gmail.com)';
+const CORS_HEADERS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, OPTIONS',
+  'access-control-allow-headers': 'Content-Type, Authorization, X-RapidAPI-Proxy-Secret, X-Zyla-Secret',
+};
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length === 0 || a.length !== b.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function isAuthorized(request, env = {}) {
+  const expectedRapidSecret = env.RAPIDAPI_PROXY_SECRET;
+  const expectedZylaSecret = env.ZYLA_API_SECRET;
+  if ((!expectedRapidSecret && !expectedZylaSecret) || env.PUBLIC_DEMO_MODE === 'true') {
+    return true;
+  }
+  const rapidSecret = request.headers.get('X-RapidAPI-Proxy-Secret');
+  const zylaSecret = request.headers.get('X-Zyla-Secret');
+  return (
+    (Boolean(expectedRapidSecret) && timingSafeEqual(rapidSecret, expectedRapidSecret)) ||
+    (Boolean(expectedZylaSecret) && timingSafeEqual(zylaSecret, expectedZylaSecret))
+  );
+}
 
 async function fetchJson(url, timeoutMs = 15000) {
   const ctrl = new AbortController();
@@ -17,8 +49,8 @@ function jsonResponse(body, status = 200) {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'access-control-allow-origin': '*',
-      'cache-control': 'public, max-age=120',
+      ...CORS_HEADERS,
+      'cache-control': status === 200 ? 'public, max-age=120' : 'no-store',
     },
   });
 }
@@ -113,6 +145,10 @@ async function handleGithubTrending(url) {
 }
 
 export async function routeRequest(request, env = {}) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
   const url = new URL(request.url);
   if (url.pathname === '/health' || url.pathname === '/') {
     return jsonResponse({
@@ -121,12 +157,12 @@ export async function routeRequest(request, env = {}) {
       endpoints: ['/v1/remote-jobs', '/v1/wordpress-plugins', '/v1/ai-papers', '/v1/npm-packages', '/v1/github-trending'],
     });
   }
+  if (url.pathname === '/openapi.json') {
+    return jsonResponse(openapiSpec, 200);
+  }
 
-  const expectedSecret = env.RAPIDAPI_PROXY_SECRET;
-  if (expectedSecret && env.PUBLIC_DEMO_MODE !== 'true') {
-    if (request.headers.get('X-RapidAPI-Proxy-Secret') !== expectedSecret) {
-      return jsonResponse({ error: 'Unauthorized: subscribe via RapidAPI Hub' }, 401);
-    }
+  if (!isAuthorized(request, env)) {
+    return jsonResponse({ error: 'Unauthorized: provide valid X-RapidAPI-Proxy-Secret or X-Zyla-Secret' }, 401);
   }
 
   try {

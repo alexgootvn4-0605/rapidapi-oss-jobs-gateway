@@ -1,0 +1,10 @@
+{
+  "name": "rapidapi-oss-jobs-gateway",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency Edge Gateway for RapidAPI Hub & Zyla API Hub wrapping global remote jobs, WordPress.org plugins, Hugging Face daily AI papers, npm metrics, and trending GitHub repositories.",
+  "scripts": {
+    "test": "node src/test-gateway.mjs"
+  },
+  "engines": { "node": ">=20.0.0" }
+}
